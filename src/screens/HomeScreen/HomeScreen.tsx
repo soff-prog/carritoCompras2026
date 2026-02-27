@@ -26,7 +26,6 @@ export interface Cart {
 
 export const HomeScreen = () => {
 
-    //datos de prueba
     const products: Product[] = [
         { id: 1, name: 'Funda de arroz', price: 2.00, stock: 5, pathImage: 'https://www.pronacafoodservice.com/wp-content/uploads/2018/06/8275-arroz-blanco-vitaminas.jpg' },
         { id: 2, name: 'Funda de azucar', price: 1.50, stock: 4, pathImage: 'https://tienda.propieta.ec/wp-content/uploads/2021/03/azucar-blanca.jpg' },
@@ -38,77 +37,112 @@ export const HomeScreen = () => {
         { id: 8, name: 'Funda de sal', price: 0.50, stock: 2, pathImage: 'https://www.supermercadosantamaria.com/documents/10180/10504/31187_M.jpg' },
     ];
 
-    //hook useState: permite gestionar la información de los productos
     const [productsState, setProductsState] = useState<Product[]>(products);
-
-    //hook useSate: permite gestionar el estado de los productos del carrito
-    const [cart, setCart] = useState<Cart[]>([]); //arreglo del carrito
-
-    //hook useState: permite gestionar el estado del modal
+    const [cart, setCart] = useState<Cart[]>([]);
     const [showModal, setShowModal] = useState<boolean>(false);
 
-    //función para actualizar el estado del modal
+    // 🔹 abrir modal solo si hay productos
     const hiddenModal = (): void => {
+        if (cart.length === 0) {
+            alert("No existe productos en el carrito");
+            return;
+        }
         setShowModal(!showModal);
     }
 
-    //función para controlar el stock de los productos
-    const changeStockProduct = (id: number, quantity: number): void => {  //5
-        const updateProducts = productsState.map(item => item.id == id
-            ? { ...item, stock: item.stock - quantity }
-            : item);
-        //Modificar el arreglo de productos
+    // descontar stock
+    const changeStockProduct = (id: number, quantity: number): void => {
+        const updateProducts = productsState.map(item =>
+            item.id === id
+                ? { ...item, stock: item.stock - quantity }
+                : item
+        );
         setProductsState(updateProducts);
-        //llamar a la función para añidor productos al carrito
         addProduct(id, quantity);
     }
 
-    //función para añadir productos al carrito
+    // 🔹 comprar → vaciar carrito
+    const handleBuy = () => {
+        alert("Compra realizada con éxito");
+        setCart([]);
+        setShowModal(false);
+    };
+
+    // 🔹 agregar productos al carrito
     const addProduct = (id: number, quantity: number): void => {
-        const product = productsState.find(product => product.id == id);
 
-        //si no existe el producto
-        if (!product) {
-            return;
+        const product = productsState.find(product => product.id === id);
+        if (!product) return;
+
+        const existProduct = cart.find(item => item.id === id);
+
+        if (existProduct) {
+            const updatedCart = cart.map(item =>
+                item.id === id
+                    ? {
+                        ...item,
+                        quantity: item.quantity + quantity,
+                        total: (item.quantity + quantity) * item.price
+                    }
+                    : item
+            );
+            setCart(updatedCart);
+
+        } else {
+            const newCart: Cart = {
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                quantity: quantity,
+                total: product.price * quantity
+            };
+            setCart([...cart, newCart]);
         }
-
-        //Crear el objeto del producto
-        const newCart: Cart = {
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            quantity: quantity,
-            total: product.price * quantity
-        }
-
-        //Añadir al arreglo del carrito
-        setCart([...cart, newCart]);
-        console.log(cart);
     }
 
     return (
-        <View>
+        <View style={{ flex: 1 }}>
+
+            {/* HEADER */}
             <View style={stylesGlobal.headerHome}>
                 <TitleComponent title='Productos' />
+
                 <View style={stylesGlobal.iconHome}>
                     <Text style={stylesGlobal.textIconCart}>{cart.length}</Text>
-                    <Icon name='shopping-cart'
-                        color={SECONDARY_COLOR}
+
+                    <Icon
+                        name='shopping-cart'
                         size={30}
-                        onPress={hiddenModal} />
+                        color={cart.length === 0 ? '#ccc' : SECONDARY_COLOR}
+                        onPress={cart.length === 0 ? undefined : hiddenModal}
+                    />
                 </View>
             </View>
+
+            {/* LISTA PRODUCTOS */}
             <BodyComponent>
                 <FlatList
                     data={productsState}
-                    renderItem={({ item }) => <CardProductComponent item={item} changeStockProduct={changeStockProduct} />}
+                    renderItem={({ item }) =>
+                        <CardProductComponent
+                            item={item}
+                            changeStockProduct={changeStockProduct}
+                        />
+                    }
                     keyExtractor={item => item.id.toString()}
                     numColumns={2}
-                    columnWrapperStyle={{ justifyContent: 'space-between' }} />
+                    columnWrapperStyle={{ justifyContent: 'space-between' }}
+                />
             </BodyComponent>
-            <ModalCartComponent isVisible={showModal}
+
+            {/* MODAL CARRITO */}
+            <ModalCartComponent
+                isVisible={showModal}
                 cart={cart}
-                hiddenModal={hiddenModal} />
+                hiddenModal={hiddenModal}
+                onBuy={handleBuy}
+            />
+
         </View>
     )
 }

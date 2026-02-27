@@ -7,26 +7,27 @@ import Icon from '@expo/vector-icons/MaterialIcons';
 
 interface Props {
     isVisible: boolean;
-    cart: Cart[]; //arreglo con los productos del carrito
-    hiddenModal: () => void; // cerrar el modal
+    cart: Cart[];
+    hiddenModal: () => void;
+    onBuy: () => void;   // ✅ NUEVA PROP
 }
 
-export const ModalCartComponent = ({ isVisible, cart, hiddenModal }: Props) => {
+export const ModalCartComponent = ({ isVisible, cart, hiddenModal, onBuy }: Props) => {
     const { width } = useWindowDimensions();
 
-    //función para calcular el total a pagar
     const totalPay = (): number => {
-        let total: number = 0;
+        let total = 0;
         cart.forEach(product => {
             total += product.total;
-        })
+        });
         return total;
-    }
+    };
 
-    //función para comprar productos
+    // ✅ comprar y limpiar carrito
     const handleBuy = (): void => {
-        hiddenModal();
-    }
+        onBuy();        // limpia carrito
+        hiddenModal();  // cierra modal
+    };
 
     return (
         <Modal visible={isVisible} animationType='fade' transparent={true}>
@@ -38,29 +39,24 @@ export const ModalCartComponent = ({ isVisible, cart, hiddenModal }: Props) => {
                     <View style={stylesGlobal.headerModal}>
                         <Text style={stylesGlobal.titleModal}>Mis Productos</Text>
                         <View style={stylesGlobal.iconCard}>
-                            <Icon name='cancel'
+                            <Icon
+                                name='cancel'
                                 color={TERTIARY_COLOR}
                                 size={23}
-                                onPress={hiddenModal} />
+                                onPress={hiddenModal}
+                            />
                         </View>
                     </View>
+
                     <View style={stylesGlobal.headerTable}>
                         <Text style={stylesGlobal.headerTextTable}>Producto</Text>
                         <View style={stylesGlobal.headerDescription}>
-                            <Text style={{
-                                ...stylesGlobal.headerTextTable,
-                                marginHorizontal: 10
-                            }}>Pre.</Text>
-                            <Text style={{
-                                ...stylesGlobal.headerTextTable,
-                                marginHorizontal: 10
-                            }}>Cant.</Text>
-                            <Text style={{
-                                ...stylesGlobal.headerTextTable,
-                                marginHorizontal: 10
-                            }}>Total</Text>
+                            <Text style={{ ...stylesGlobal.headerTextTable, marginHorizontal: 10 }}>Pre.</Text>
+                            <Text style={{ ...stylesGlobal.headerTextTable, marginHorizontal: 10 }}>Cant.</Text>
+                            <Text style={{ ...stylesGlobal.headerTextTable, marginHorizontal: 10 }}>Total</Text>
                         </View>
                     </View>
+
                     <FlatList
                         data={cart}
                         renderItem={({ item }) =>
@@ -73,18 +69,24 @@ export const ModalCartComponent = ({ isVisible, cart, hiddenModal }: Props) => {
                                 </View>
                             </View>
                         }
-                        keyExtractor={item => item.id.toString()} />
+                        keyExtractor={item => item.id.toString()}
+                    />
+
                     <View style={stylesGlobal.containerTotalPay}>
                         <Text style={stylesGlobal.textTotalPay}>
                             Total pagar: ${totalPay().toFixed(2)}
                         </Text>
                     </View>
-                    <TouchableOpacity style={stylesGlobal.button}
-                        onPress={handleBuy}>
+
+                    <TouchableOpacity
+                        style={stylesGlobal.button}
+                        onPress={handleBuy}
+                    >
                         <Text style={stylesGlobal.buttonText}>Comprar</Text>
                     </TouchableOpacity>
+
                 </View>
             </View>
         </Modal>
-    )
+    );
 }

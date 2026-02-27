@@ -42,7 +42,8 @@ export const CardProductComponent = ({ item, changeStockProduct }: Props) => {
             onPress={hiddenModal} />
         </View>
       </View>
-      <ModalProductComponent isVisible={showModal}
+      <ModalProductComponent 
+        isVisible={showModal}
         item={item}
         hiddenModal={hiddenModal}
         changeStockProduct={changeStockProduct} />
