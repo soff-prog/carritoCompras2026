@@ -41,7 +41,7 @@ export const HomeScreen = () => {
     const [cart, setCart] = useState<Cart[]>([]);
     const [showModal, setShowModal] = useState<boolean>(false);
 
-    // 🔹 abrir modal solo si hay productos
+    // abrir modal solo si hay productos
     const hiddenModal = (): void => {
         if (cart.length === 0) {
             alert("No existe productos en el carrito");
